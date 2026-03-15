@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>BBOT Ultimate GUI - Full Control</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .bbot-card { border: none; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .bbot-header { background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); }
+        .flag-btn { transition: all 0.2s; }
+        .flag-btn:hover { transform: translateY(-2px); }
+        .flag-btn.active { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-color: #667eea; color: white; }
+        .log-container { background: #1e1e1e; color: #d4d4d4; font-family: 'Consolas', 'Monaco', monospace; font-size: 12px; line-height: 1.5; }
+        .log-line { padding: 1px 0; }
+        .log-info { color: #569cd6; }
+        .log-warn { color: #ce9178; }
+        .log-error { color: #f44747; }
+        .log-success { color: #b5cea8; }
+        .log-debug { color: #808080; }
+        .stats-badge { font-size: 0.75rem; }
+        .result-table { font-size: 0.85rem; }
+        .badge-type { font-size: 0.7rem; }
+        .module-tag { font-size: 0.65rem; }
+        .advanced-option { background: #f8f9fa; border-left: 3px solid #2a5298; padding: 8px; margin-bottom: 8px; }
+        .preset-btn { font-size: 0.7rem; padding: 2px 6px; }
+        .secrets-modal .modal-body { font-family: 'Consolas', 'Monaco', monospace; font-size: 13px; }
+    </style>
+</head>
+<body class="bg-light">
+<div class="container-fluid py-3">
+    <div class="row mb-3">
+        <div class="col-12">
+            <div class="card bbot-card">
+                <div class="card-header bbot-header text-white py-2">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-spider me-2 fa-lg"></i>
+                            <h4 class="mb-0">BBOT Ultimate GUI - Full Control Edition</h4>
+                            <span class="ms-3 badge bg-light text-dark stats-badge">v2.8.3+</span>
+                        </div>
+                        <div>
+                            <button type="button" class="btn btn-outline-light btn-sm me-2" onclick="savePreset()"><i class="fas fa-save me-1"></i> Save Preset</button>
+                            <button type="button" class="btn btn-outline-light btn-sm me-2" data-bs-toggle="modal" data-bs-target="#presetModal"><i class="fas fa-folder-open me-1"></i> Load Preset</button>
+                            <button type="button" class="btn btn-outline-light btn-sm me-2" data-bs-toggle="modal" data-bs-target="#helpModal"><i class="fas fa-question-circle me-1"></i> Help</button>
+                            <button type="button" class="btn btn-outline-light btn-sm" onclick="clearAll()"><i class="fas fa-trash me-1"></i> Clear</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-4">
+            <div class="card bbot-card mb-3">
+                <div class="card-header bg-dark text-white py-2"><i class="fas fa-bullseye me-2"></i> Targets</div>
+                <div class="card-body">
+                    <textarea id="bbot-targets" class="form-control font-monospace mb-2" rows="5" placeholder="evilcorp.com&#10;192.168.1.1&#10;https://example.com"></textarea>
+                    <div class="d-flex gap-2">
+                        <input type="file" id="bbot-file" class="form-control form-control-sm" accept=".txt,.csv">
+                        <button type="button" class="btn btn-sm btn-outline-secondary" id="bbot-load-file"><i class="fas fa-upload"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card bbot-card mb-3">
+                <div class="card-header bg-primary text-white py-2"><i class="fas fa-bolt me-2"></i> Quick Flags</div>
+                <div class="card-body">
+                    <div class="d-grid gap-2 mb-3">
+                        <div class="btn-group"><button class="btn btn-outline-primary btn-sm flag-btn" data-flag="subdomain-enum"><i class="fas fa-sitemap me-1"></i> Subdomain Enum</button><button class="btn btn-outline-primary btn-sm flag-btn" data-flag="portscan"><i class="fas fa-network-wired me-1"></i> Port Scan</button></div>
+                        <div class="btn-group"><button class="btn btn-outline-primary btn-sm flag-btn" data-flag="web-basic"><i class="fas fa-globe me-1"></i> Web Basic</button><button class="btn btn-outline-primary btn-sm flag-btn" data-flag="web-thorough"><i class="fas fa-search me-1"></i> Web Thorough</button></div>
+                        <div class="btn-group"><button class="btn btn-outline-warning btn-sm flag-btn" data-flag="aggressive"><i class="fas fa-fire me-1"></i> Aggressive</button><button class="btn btn-outline-danger btn-sm flag-btn" data-flag="deadly"><i class="fas fa-skull me-1"></i> Deadly</button></div>
+                    </div>
+                    <div class="row g-2">
+                        <div class="col-6"><button class="btn btn-outline-secondary btn-sm w-100 flag-btn" data-flag="passive"><i class="fas fa-eye me-1"></i> Passive</button></div>
+                        <div class="col-6"><button class="btn btn-outline-secondary btn-sm w-100 flag-btn" data-flag="active"><i class="fas fa-satellite-dish me-1"></i> Active</button></div>
+                        <div class="col-6"><button class="btn btn-outline-info btn-sm w-100 flag-btn" data-flag="cloud-enum"><i class="fas fa-cloud me-1"></i> Cloud Enum</button></div>
+                        <div class="col-6"><button class="btn btn-outline-info btn-sm w-100 flag-btn" data-flag="email-enum"><i class="fas fa-envelope me-1"></i> Email Enum</button></div>
+                        <div class="col-6"><button class="btn btn-outline-info btn-sm w-100 flag-btn" data-flag="social-enum"><i class="fas fa-users me-1"></i> Social Enum</button></div>
+                        <div class="col-6"><button class="btn btn-outline-success btn-sm w-100 flag-btn" data-flag="safe"><i class="fas fa-shield-alt me-1"></i> Safe</button></div>
+                    </div>
+                    <hr class="my-2">
+                    <div class="d-flex justify-content-between">
+                        <button class="btn btn-sm btn-outline-dark" onclick="selectAllFlags()"><i class="fas fa-check-double me-1"></i> All</button>
+                        <button class="btn btn-sm btn-outline-dark" onclick="clearFlags()"><i class="fas fa-times me-1"></i> None</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- НОВЫЙ БЛОК: Advanced Console Options -->
+            <div class="card bbot-card mb-3">
+                <div class="card-header bg-dark text-white py-2"><i class="fas fa-terminal me-2"></i> Advanced Console Options</div>
+                <div class="card-body p-2">
+                    <!-- Performance Section -->
+                    <div class="advanced-option">
+                        <h6 class="mb-2"><i class="fas fa-tachometer-alt me-1"></i> Performance</h6>
+                        <div class="row g-2">
+                            <div class="col-6">
+                                <label class="small text-muted">Concurrency (threads)</label>
+                                <input type="number" id="opt-concurrency" class="form-control form-control-sm" min="1" max="100" placeholder="Auto" value="">
+                            </div>
+                            <div class="col-6">
+                                <label class="small text-muted">Rate Limit (req/sec)</label>
+                                <input type="number" id="opt-rate-limit" class="form-control form-control-sm" min="1" placeholder="Unlimited" value="">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Stealth & Scope Section -->
+                    <div class="advanced-option">
+                        <h6 class="mb-2"><i class="fas fa-user-secret me-1"></i> Stealth & Scope</h6>
+                        <div class="row g-2">
+                            <div class="col-6">
+                                <div class="form-check">
+                                    <input type="checkbox" id="opt-deep-scan" class="form-check-input">
+                                    <label for="opt-deep-scan" class="form-check-label small">--deep-scan</label>
+                                </div>
+                                <div class="form-check">
+                                    <input type="checkbox" id="opt-strict-scope" class="form-check-input">
+                                    <label for="opt-strict-scope" class="form-check-label small">--strict-scope</label>
+                                </div>
+                                <div class="form-check">
+                                    <input type="checkbox" id="opt-yes" class="form-check-input" checked>
+                                    <label for="opt-yes" class="form-check-label small">--yes (auto-confirm)</label>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <label class="small text-muted">DNS Resolver</label>
+                                <select id="opt-dns-resolver" class="form-select form-select-sm">
+                                    <option value="">System Default</option>
+                                    <option value="8.8.8.8">Google (8.8.8.8)</option>
+                                    <option value="1.1.1.1">Cloudflare (1.1.1.1)</option>
+                                    <option value="9.9.9.9">Quad9 (9.9.9.9)</option>
+                                    <option value="208.67.222.222">OpenDNS</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Modules Section -->
+                    <div class="advanced-option">
+                        <h6 class="mb-2"><i class="fas fa-puzzle-piece me-1"></i> Modules Control</h6>
+                        <div class="mb-2">
+                            <label class="small text-muted">Exclude Modules (comma-separated)</label>
+                            <input type="text" id="opt-exclude-modules" class="form-control form-control-sm" placeholder="massdns,httpx,gowitness">
+                        </div>
+                        <div>
+                            <label class="small text-muted">Provider Config (API keys)</label>
+                            <div class="input-group input-group-sm">
+                                <input type="text" id="opt-provider-config" class="form-control form-control-sm" placeholder="shodan:api_key=XXX or file path">
+                                <button class="btn btn-outline-secondary" type="button" onclick="editSecrets()"><i class="fas fa-key"></i></button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Basic Options (старые) -->
+                    <div class="mt-2 p-2 bg-white">
+                        <div class="form-check form-check-inline"><input type="checkbox" id="opt-debug" class="form-check-input"><label for="opt-debug" class="form-check-label small">--debug</label></div>
+                        <div class="form-check form-check-inline"><input type="checkbox" id="opt-verbose" class="form-check-input" checked><label for="opt-verbose" class="form-check-label small">--verbose</label></div>
+                        <div class="form-check form-check-inline"><input type="checkbox" id="opt-allow-deadly" class="form-check-input"><label for="opt-allow-deadly" class="form-check-label small">--allow-deadly</label></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card bbot-card mb-3">
+                <div class="card-header py-2"><i class="fas fa-cog me-2"></i> Scan Settings</div>
+                <div class="card-body">
+                    <div class="row g-2 mb-3">
+                        <div class="col-6"><input type="text" id="bbot-name" class="form-control form-control-sm" value="bbot_scan" placeholder="Scan name"></div>
+                        <div class="col-6"><input type="text" id="bbot-output" class="form-control form-control-sm" value="results" placeholder="Output dir"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card bbot-card">
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <button id="bbot-run-btn" class="btn btn-primary btn-lg"><i class="fas fa-play me-2"></i> Start Scan</button>
+                        <button id="bbot-stop-btn" class="btn btn-danger d-none"><i class="fas fa-stop me-2"></i> Stop Scan</button>
+                    </div>
+                    <pre id="bbot-command-preview" class="mt-2 small bg-light p-2 rounded mb-0" style="max-height:80px;overflow:auto;font-size:10px;"></pre>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <div class="card bbot-card mb-3">
+                <div class="card-body py-2">
+                    <div class="row text-center">
+                        <div class="col"><span class="badge bg-primary stats-badge">DNS: <span id="stat-dns">0</span></span></div>
+                        <div class="col"><span class="badge bg-success stats-badge">IP: <span id="stat-ip">0</span></span></div>
+                        <div class="col"><span class="badge bg-info stats-badge">URL: <span id="stat-url">0</span></span></div>
+                        <div class="col"><span class="badge bg-warning stats-badge">Ports: <span id="stat-port">0</span></span></div>
+                        <div class="col"><span class="badge bg-danger stats-badge">Vuln: <span id="stat-vuln">0</span></span></div>
+                        <div class="col"><span class="badge bg-secondary stats-badge">Total: <span id="stat-total">0</span></span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card bbot-card mb-3">
+                <div class="card-header py-2">
+                    <ul class="nav nav-tabs card-header-tabs" id="resultsTabs">
+                        <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#all-results"><i class="fas fa-list me-1"></i> All</button></li>
+                        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#dns-results"><i class="fas fa-globe me-1"></i> Domains</button></li>
+                        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#ip-results"><i class="fas fa-network-wired me-1"></i> IPs</button></li>
+                        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#url-results"><i class="fas fa-link me-1"></i> URLs</button></li>
+                        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#vuln-results"><i class="fas fa-bug me-1"></i> Vulns</button></li>
+                    </ul>
+                </div>
+                <div class="card-body p-0">
+                    <div class="tab-content">
+                        <div class="tab-pane fade show active" id="all-results">
+                            <div class="table-responsive" style="max-height: 250px; overflow-y: auto;">
+                                <table class="table table-sm table-hover result-table mb-0" id="table-all">
+                                    <thead class="table-light sticky-top"><tr><th>Type</th><th>Data</th><th>Module</th><th>Source</th></tr></thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="tab-pane fade" id="dns-results">
+                            <div class="table-responsive" style="max-height: 250px; overflow-y: auto;">
+                                <table class="table table-sm table-hover result-table mb-0" id="table-dns">
+                                    <thead class="table-light sticky-top"><tr><th>Domain</th><th>IP Addresses</th><th>Module</th></tr></thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="tab-pane fade" id="ip-results">
+                            <div class="table-responsive" style="max-height: 250px; overflow-y: auto;">
+                                <table class="table table-sm table-hover result-table mb-0" id="table-ip">
+                                    <thead class="table-light sticky-top"><tr><th>IP Address</th><th>Module</th><th>Tags</th></tr></thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="tab-pane fade" id="url-results">
+                            <div class="table-responsive" style="max-height: 250px; overflow-y: auto;">
+                                <table class="table table-sm table-hover result-table mb-0" id="table-url">
+                                    <thead class="table-light sticky-top"><tr><th>URL</th><th>Module</th></tr></thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="tab-pane fade" id="vuln-results">
+                            <div class="table-responsive" style="max-height: 250px; overflow-y: auto;">
+                                <table class="table table-sm table-hover result-table mb-0" id="table-vuln">
+                                    <thead class="table-light sticky-top"><tr><th>Vulnerability</th><th>Host</th><th>Module</th></tr></thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer py-2">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div class="btn-group btn-group-sm">
+                            <button class="btn btn-outline-secondary" onclick="exportJSON()"><i class="fas fa-file-code me-1"></i> JSON</button>
+                            <button class="btn btn-outline-secondary" onclick="exportCSV()"><i class="fas fa-file-csv me-1"></i> CSV</button>
+                            <button class="btn btn-outline-secondary" onclick="exportTXT()"><i class="fas fa-file-alt me-1"></i> TXT</button>
+                        </div>
+                        <span class="text-muted small" id="scan-status">Ready</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card bbot-card">
+                <div class="card-header bg-dark text-white py-2 d-flex justify-content-between align-items-center">
+                    <span><i class="fas fa-terminal me-2"></i> Console</span>
+                    <div>
+                        <button class="btn btn-sm btn-outline-light" onclick="copyLog()"><i class="fas fa-copy"></i></button>
+                        <button class="btn btn-sm btn-outline-light" onclick="clearLog()"><i class="fas fa-eraser"></i></button>
+                    </div>
+                </div>
+                <div class="card-body p-0">
+                    <div id="bbot-log" class="log-container p-3" style="min-height:180px;max-height:250px;overflow:auto;">
+                        <div class="log-line log-info">[INFO] BBOT Ultimate GUI ready...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Help Modal -->
+<div class="modal fade" id="helpModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header bbot-header text-white">
+                <h5 class="modal-title"><i class="fas fa-question-circle me-2"></i> BBOT Ultimate Reference</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <h6>Quick Flags</h6>
+                <table class="table table-sm">
+                    <tr><td><code>subdomain-enum</code></td><td>Find subdomains</td></tr>
+                    <tr><td><code>portscan</code></td><td>Port scanning</td></tr>
+                    <tr><td><code>web-basic</code></td><td>Basic web recon</td></tr>
+                    <tr><td><code>aggressive</code></td><td>Aggressive modules</td></tr>
+                    <tr><td><code>deadly</code></td><td>Dangerous modules</td></tr>
+                </table>
+                <h6>Advanced Options</h6>
+                <table class="table table-sm">
+                    <tr><td><code>--concurrency N</code></td><td>Number of concurrent threads</td></tr>
+                    <tr><td><code>--exclude MODULES</code></td><td>Exclude modules (comma-separated)</td></tr>
+                    <tr><td><code>--deep-scan</code></td><td>Enable deep scanning</td></tr>
+                    <tr><td><code>--yes</code></td><td>Auto-confirm all prompts</td></tr>
+                    <tr><td><code>--rate-limit N</code></td><td>Max requests per second</td></tr>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Preset Modal -->
+<div class="modal fade" id="presetModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-dark text-white">
+                <h5 class="modal-title"><i class="fas fa-folder-open me-2"></i> Load Preset</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="preset-list" class="list-group">
+                    <!-- Presets will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Secrets Modal -->
+<div class="modal fade" id="secretsModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-dark text-white">
+                <h5 class="modal-title"><i class="fas fa-key me-2"></i> Edit Secrets (~/.bbot/secrets.yml)</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body secrets-modal">
+                <textarea id="secrets-content" class="form-control font-monospace" rows="15" style="font-size: 12px;"></textarea>
+                <div class="text-muted small mt-2">
+                    Format: module:key:value<br>
+                    Example: shodan:dnsdb:YOUR_API_KEY
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="saveSecrets()">Save Secrets</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+var scanResults = [], stats = { dns: 0, ip: 0, url: 0, port: 0, vuln: 0, total: 0 }, selectedFlags = new Set();
+const targetsEl = document.getElementById('bbot-targets');
+const nameEl = document.getElementById('bbot-name'), outputEl = document.getElementById('bbot-output');
+const runBtn = document.getElementById('bbot-run-btn'), stopBtn = document.getElementById('bbot-stop-btn');
+const logEl = document.getElementById('bbot-log'), previewEl = document.getElementById('bbot-command-preview');
+const statusEl = document.getElementById('scan-status');
+
+// Инициализация Bootstrap модалок
+var secretsModal = new bootstrap.Modal(document.getElementById('secretsModal'));
+var presetModal = new bootstrap.Modal(document.getElementById('presetModal'));
+
+document.querySelectorAll('.flag-btn[data-flag]').forEach(btn => {
+    btn.addEventListener('click', function() {
+        const flag = this.dataset.flag;
+        selectedFlags.has(flag) ? (selectedFlags.delete(flag), this.classList.remove('active')) : (selectedFlags.add(flag), this.classList.add('active'));
+        updatePreview();
+    });
+});
+
+function getSelectedFlags() { 
+    return Array.from(selectedFlags); 
+}
+
+function selectAllFlags() { 
+    document.querySelectorAll('.flag-btn[data-flag]').forEach(btn => { 
+        selectedFlags.add(btn.dataset.flag); 
+        btn.classList.add('active'); 
+    }); 
+    updatePreview(); 
+}
+
+function clearFlags() { 
+    selectedFlags.clear(); 
+    document.querySelectorAll('.flag-btn[data-flag]').forEach(btn => btn.classList.remove('active')); 
+    updatePreview(); 
+}
+
+function getAdvancedOptions() { 
+    return { 
+        strict_scope: document.getElementById('opt-strict-scope').checked,
+        debug: document.getElementById('opt-debug').checked,
+        verbose: document.getElementById('opt-verbose').checked,
+        allow_deadly: document.getElementById('opt-allow-deadly').checked,
+        concurrency: document.getElementById('opt-concurrency').value,
+        exclude_modules: document.getElementById('opt-exclude-modules').value,
+        provider_config: document.getElementById('opt-provider-config').value,
+        deep_scan: document.getElementById('opt-deep-scan').checked,
+        yes: document.getElementById('opt-yes').checked,
+        rate_limit: document.getElementById('opt-rate-limit').value,
+        dns_resolver: document.getElementById('opt-dns-resolver').value
+    }; 
+}
+
+function updatePreview() {
+    const targets = targetsEl.value.trim().split(/\r?\n/).filter(Boolean);
+    if (!targets.length) { previewEl.textContent = 'Enter targets...'; return; }
+    const flags = getSelectedFlags(), opts = getAdvancedOptions();
+    const parts = ['bbot', '-t', targets.join(' '), '-n', nameEl.value || 'bbot_scan', '-o', outputEl.value || 'results'];
+    if (flags.length) parts.push('-f', flags.join(' '));
+    if (opts.strict_scope) parts.push('--strict-scope');
+    if (opts.debug) parts.push('--debug');
+    if (opts.verbose) parts.push('--verbose');
+    if (opts.allow_deadly) parts.push('--allow-deadly');
+    if (opts.concurrency) parts.push('--concurrency', opts.concurrency);
+    if (opts.exclude_modules) parts.push('--exclude', opts.exclude_modules);
+    if (opts.provider_config) parts.push('--provider-config', opts.provider_config);
+    if (opts.deep_scan) parts.push('--deep-scan');
+    if (opts.yes) parts.push('--yes');
+    if (opts.rate_limit) parts.push('--rate-limit', opts.rate_limit);
+    if (opts.dns_resolver) parts.push('--dns-resolver', opts.dns_resolver);
+    previewEl.textContent = parts.join(' ');
+}
+
+document.getElementById('bbot-load-file').addEventListener('click', function() {
+    const f = document.getElementById('bbot-file').files[0];
+    if (!f) return alert('Select file');
+    const r = new FileReader();
+    r.onload = () => { 
+        const lines = r.result.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n').map(l => l.trim()).filter(Boolean); 
+        targetsEl.value += (targetsEl.value ? '\n' : '') + lines.join('\n'); 
+        updatePreview(); 
+        addLog('info', 'Loaded ' + lines.length + ' targets'); 
+    };
+    r.readAsText(f);
+});
+
+// Добавляем слушатели для всех опций
+['opt-strict-scope', 'opt-debug', 'opt-verbose', 'opt-allow-deadly', 'opt-concurrency', 
+ 'opt-exclude-modules', 'opt-provider-config', 'opt-deep-scan', 'opt-yes', 
+ 'opt-rate-limit', 'opt-dns-resolver'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) {
+        el.addEventListener('change', updatePreview);
+        el.addEventListener('input', updatePreview);
+    }
+});
+
+[targetsEl, nameEl, outputEl].forEach(el => el.addEventListener('input', updatePreview));
+
+function addLog(level, text) {
+    const line = document.createElement('div'); 
+    line.className = 'log-line log-' + level; 
+    line.textContent = '[' + level.toUpperCase() + '] ' + text;
+    logEl.appendChild(line); 
+    logEl.scrollTop = logEl.scrollHeight;
+}
+
+function clearLog() { 
+    logEl.innerHTML = '<div class="log-line log-info">[INFO] Log cleared...</div>'; 
+}
+
+function copyLog() { 
+    navigator.clipboard.writeText(Array.from(logEl.querySelectorAll('.log-line')).map(l => l.textContent).join('\n')).then(() => addLog('success', 'Copied to clipboard')); 
+}
+
+function updateStats() { 
+    Object.keys(stats).forEach(k => document.getElementById('stat-' + k).textContent = stats[k]); 
+}
+
+function resetStats() { 
+    Object.keys(stats).forEach(k => stats[k] = 0); 
+    updateStats(); 
+}
+
+function escapeHtml(t) { 
+    if (!t) return ''; 
+    const d = document.createElement('div'); 
+    d.textContent = t; 
+    return d.innerHTML; 
+}
+
+function addToTable(id, html) { 
+    const tbody = document.querySelector('#table-' + id + ' tbody'); 
+    const row = tbody.insertRow(0); 
+    row.innerHTML = html; 
+}
+
+function addResult(data) {
+    scanResults.push(data); 
+    stats.total++;
+    if (data.type === 'DNS_NAME') { 
+        stats.dns++; 
+        addToTable('dns', '<td><code>' + escapeHtml(data.data) + '</code></td><td class="small">' + (data.resolved_hosts || []).join(', ') + '</td><td>' + (data.module || '-') + '</td>'); 
+    }
+    else if (data.type === 'IP_ADDRESS') { 
+        stats.ip++; 
+        addToTable('ip', '<td><code>' + escapeHtml(data.data) + '</code></td><td>' + (data.module || '-') + '</td><td class="small">' + (data.tags || []).slice(0, 2).join(', ') + '</td>'); 
+    }
+    else if (data.type === 'URL' || data.type === 'URL_UNVERIFIED') { 
+        stats.url++; 
+        addToTable('url', '<td class="small"><a href="' + escapeHtml(data.data) + '" target="_blank">' + escapeHtml((data.data || '').substring(0, 50)) + '</a></td><td>' + (data.module || '-') + '</td>'); 
+    }
+    else if (data.type === 'VULNERABILITY' || data.type === 'FINDING') { 
+        stats.vuln++; 
+        addToTable('vuln', '<td class="small">' + escapeHtml(data.data.description || data.data || 'Unknown') + '</td><td>' + escapeHtml(data.host || '-') + '</td><td>' + (data.module || '-') + '</td>'); 
+    }
+    else if (data.type === 'OPEN_TCP_PORT') 
+        stats.port++;
+    addToTable('all', '<td><span class="badge badge-type bg-secondary">' + (data.type || 'UNKNOWN') + '</span></td><td>' + escapeHtml(String(data.data || '').substring(0, 80)) + '</td><td>' + (data.module || '-') + '</td><td>' + (data.parent ? data.parent.split(':')[0] : '-') + '</td>');
+    updateStats();
+}
+
+function clearAll() { 
+    scanResults = []; 
+    resetStats(); 
+    document.querySelectorAll('.result-table tbody').forEach(t => t.innerHTML = ''); 
+    clearLog(); 
+    addLog('info', 'Cleared all data'); 
+}
+
+function exportJSON() { 
+    const b = new Blob([JSON.stringify(scanResults, null, 2)], { type: 'application/json' }); 
+    const u = URL.createObjectURL(b); 
+    const a = document.createElement('a'); 
+    a.href = u; 
+    a.download = 'bbot_' + (nameEl.value || 'scan') + '.json'; 
+    a.click(); 
+    addLog('success', 'Exported JSON (' + scanResults.length + ')'); 
+}
+
+function exportCSV() { 
+    if (!scanResults.length) return addLog('warn', 'No results'); 
+    let c = 'type,data,host,module,timestamp\n'; 
+    scanResults.forEach(r => { 
+        c += (r.type || '') + ',"' + String(r.data || '').replace(/"/g, '""') + '",' + (r.host || '') + ',' + (r.module || '') + ',' + (r.timestamp || '') + '\n'; 
+    }); 
+    const b = new Blob([c], { type: 'text/csv' }); 
+    const u = URL.createObjectURL(b); 
+    const a = document.createElement('a'); 
+    a.href = u; 
+    a.download = 'bbot_' + (nameEl.value || 'scan') + '.csv'; 
+    a.click(); 
+    addLog('success', 'Exported CSV (' + scanResults.length + ')'); 
+}
+
+function exportTXT() { 
+    if (!scanResults.length) return addLog('warn', 'No results'); 
+    const types = {}; 
+    scanResults.forEach(r => { 
+        if (!types[r.type]) types[r.type] = []; 
+        types[r.type].push(r.data); 
+    }); 
+    let t = 'BBOT Results\n============\n\n'; 
+    for (let ty in types) { 
+        t += ty + ':\n'; 
+        types[ty].forEach(d => t += '  - ' + d + '\n'); 
+        t += '\n'; 
+    } 
+    const b = new Blob([t], { type: 'text/plain' }); 
+    const u = URL.createObjectURL(b); 
+    const a = document.createElement('a'); 
+    a.href = u; 
+    a.download = 'bbot_' + (nameEl.value || 'scan') + '.txt'; 
+    a.click(); 
+    addLog('success', 'Exported TXT'); 
+}
+
+function setRunning(r) { 
+    runBtn.classList.toggle('d-none', r); 
+    stopBtn.classList.toggle('d-none', !r); 
+    statusEl.textContent = r ? 'Running...' : 'Ready'; 
+    statusEl.className = r ? 'badge bg-success' : 'text-muted small'; 
+}
+
+runBtn.addEventListener('click', () => {
+    const targets = targetsEl.value.trim().split(/\r?\n/).map(t => t.trim()).filter(Boolean);
+    if (!targets.length) return alert('Enter targets');
+    scanResults = []; 
+    resetStats(); 
+    document.querySelectorAll('.result-table tbody').forEach(t => t.innerHTML = '');
+    const flags = getSelectedFlags();
+    const opts = getAdvancedOptions();
+    
+    const payload = { 
+        targets: targetsEl.value.trim(), 
+        flags: flags, 
+        modules: [], 
+        name: nameEl.value || 'bbot_scan', 
+        output_dir: outputEl.value || 'results', 
+        run_now: true,
+        strict_scope: opts.strict_scope,
+        debug: opts.debug,
+        verbose: opts.verbose,
+        allow_deadly: opts.allow_deadly,
+        concurrency: opts.concurrency || null,
+        exclude_modules: opts.exclude_modules || null,
+        provider_config: opts.provider_config || null,
+        deep_scan: opts.deep_scan,
+        yes: opts.yes,
+        rate_limit: opts.rate_limit || null,
+        dns_resolver: opts.dns_resolver || null
+    };
+    
+    // Удаляем null значения
+    Object.keys(payload).forEach(key => payload[key] === null && delete payload[key]);
+    
+    setRunning(true); 
+    logEl.innerHTML = ''; 
+    addLog('info', 'Starting scan...'); 
+    addLog('debug', previewEl.textContent);
+    
+    fetch('/run', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
+        .then(r => { 
+            const ct = r.headers.get('content-type') || ''; 
+            if (ct.indexOf('ndjson') !== -1) return r.body.getReader(); 
+            return r.json().then(d => { 
+                addLog(d.ok ? 'info' : 'error', d.ok ? 'Command: ' + d.command : d.error); 
+                setRunning(false); 
+                return null; 
+            }); 
+        })
+        .then(reader => {
+            if (!reader) return;
+            const decoder = new TextDecoder(); 
+            let buf = '';
+            function read() {
+                reader.read().then(chunk => {
+                    if (chunk.done) { 
+                        setRunning(false); 
+                        addLog('success', 'Scan completed'); 
+                        return; 
+                    }
+                    buf += decoder.decode(chunk.value, { stream: true });
+                    const lines = buf.split('\n'); 
+                    buf = lines.pop();
+                    lines.forEach(line => {
+                        if (!line.trim()) return;
+                        try {
+                            const d = JSON.parse(line);
+                            if (d.type === 'started') addLog('info', 'Started: ' + d.command);
+                            else if (d.type === 'line') parseLine(d.text || '');
+                            else if (d.type === 'finished') addLog(d.code === 0 ? 'success' : 'error', 'Exit code: ' + d.code);
+                        } catch (e) { 
+                            addLog('debug', line); 
+                        }
+                    });
+                    read();
+                }).catch(err => { 
+                    addLog('error', 'Stream: ' + err.message); 
+                    setRunning(false); 
+                });
+            }
+            read();
+        }).catch(err => { 
+            addLog('error', 'Request: ' + err.message); 
+            setRunning(false); 
+        });
+});
+
+stopBtn.addEventListener('click', () => {
+    stopBtn.disabled = true;
+    fetch('/stop', { method: 'POST', headers: { 'Content-Type': 'application/json' } })
+        .then(() => { 
+            addLog('warn', 'Stopped'); 
+            setRunning(false); 
+            stopBtn.disabled = false; 
+        })
+        .catch(() => { 
+            setRunning(false); 
+            stopBtn.disabled = false; 
+        });
+});
+
+function parseLine(t) {
+    if (t.trim().startsWith('{"type"')) {
+        try { 
+            const d = JSON.parse(t); 
+            if (d.type && d.type !== 'SCAN') { 
+                addResult(d); 
+                addLog('info', '[' + d.type + '] ' + (d.data || '').toString().substring(0, 60)); 
+                return; 
+            } 
+        } catch (e) {}
+    }
+    if (t.includes('[INFO]') || t.includes('INFO]')) addLog('info', t.replace(/\[.*INFO.*\]/, '').trim());
+    else if (t.includes('[WARN]') || t.includes('WARNING')) addLog('warn', t);
+    else if (t.includes('[ERR]') || t.includes('ERROR')) addLog('error', t);
+    else if (t.includes('[VERB]') || t.includes('[DEBUG]')) addLog('debug', t);
+    else if (t.includes('SUCCESS') || t.includes('Found')) addLog('success', t);
+    else { 
+        const l = document.createElement('div'); 
+        l.className = 'log-line'; 
+        l.textContent = t; 
+        logEl.appendChild(l); 
+        logEl.scrollTop = logEl.scrollHeight; 
+    }
+}
+
+// Secrets functions
+function editSecrets() {
+    fetch('/secrets')
+        .then(r => r.json())
+        .then(data => {
+            if (data.ok) {
+                document.getElementById('secrets-content').value = data.content;
+                secretsModal.show();
+            } else {
+                alert('Error loading secrets: ' + data.error);
+            }
+        });
+}
+
+function saveSecrets() {
+    const content = document.getElementById('secrets-content').value;
+    fetch('/secrets/save', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ content: content })
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.ok) {
+            addLog('success', 'Secrets saved');
+            secretsModal.hide();
+        } else {
+            alert('Error saving secrets: ' + data.error);
+        }
+    });
+}
+
+// Preset functions
+function savePreset() {
+    const presetName = prompt('Enter preset name:', 'my_preset');
+    if (!presetName) return;
+    
+    const preset = {
+        name: presetName,
+        targets: targetsEl.value,
+        flags: getSelectedFlags(),
+        name: nameEl.value,
+        output_dir: outputEl.value,
+        options: getAdvancedOptions()
+    };
+    
+    fetch('/presets', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(preset)
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.ok) {
+            addLog('success', 'Preset saved: ' + presetName);
+        } else {
+            alert('Error saving preset: ' + data.error);
+        }
+    });
+}
+
+function loadPresets() {
+    fetch('/presets')
+        .then(r => r.json())
+        .then(data => {
+            if (data.ok) {
+                const listEl = document.getElementById('preset-list');
+                listEl.innerHTML = '';
+                const presets = data.presets || {};
+                
+                if (Object.keys(presets).length === 0) {
+                    listEl.innerHTML = '<div class="list-group-item text-muted">No presets saved</div>';
+                } else {
+                    Object.keys(presets).forEach(name => {
+                        const btn = document.createElement('button');
+                        btn.className = 'list-group-item list-group-item-action';
+                        btn.textContent = name;
+                        btn.onclick = () => applyPreset(presets[name]);
+                        listEl.appendChild(btn);
+                    });
+                }
+                presetModal.show();
+            }
+        });
+}
+
+function applyPreset(preset) {
+    if (preset.targets) targetsEl.value = preset.targets;
+    if (preset.flags) {
+        clearFlags();
+        preset.flags.forEach(f => {
+            selectedFlags.add(f);
+            document.querySelector(`.flag-btn[data-flag="${f}"]`)?.classList.add('active');
+        });
+    }
+    if (preset.name) nameEl.value = preset.name;
+    if (preset.output_dir) outputEl.value = preset.output_dir;
+    
+    const opts = preset.options || {};
+    document.getElementById('opt-strict-scope').checked = opts.strict_scope || false;
+    document.getElementById('opt-debug').checked = opts.debug || false;
+    document.getElementById('opt-verbose').checked = opts.verbose !== false;
+    document.getElementById('opt-allow-deadly').checked = opts.allow_deadly || false;
+    document.getElementById('opt-concurrency').value = opts.concurrency || '';
+    document.getElementById('opt-exclude-modules').value = opts.exclude_modules || '';
+    document.getElementById('opt-provider-config').value = opts.provider_config || '';
+    document.getElementById('opt-deep-scan').checked = opts.deep_scan || false;
+    document.getElementById('opt-yes').checked = opts.yes !== false;
+    document.getElementById('opt-rate-limit').value = opts.rate_limit || '';
+    document.getElementById('opt-dns-resolver').value = opts.dns_resolver || '';
+    
+    updatePreview();
+    presetModal.hide();
+    addLog('info', 'Preset loaded: ' + preset.name);
+}
+
+// Добавляем кнопку для загрузки пресетов
+document.querySelector('[data-bs-target="#presetModal"]').onclick = loadPresets;
+
+updatePreview();
+addLog('info', 'BBOT Ultimate GUI Ready - Full control mode activated');
+</script>
+</body>
+</html>
